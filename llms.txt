@@ -1,6 +1,6 @@
 # AI-assistant-skills
 
-> Eleven agent skills (SKILL.md format, installable as the Claude Code plugin `silicon-skills`) for synthesisable Verilog/SystemVerilog RTL, self-checking testbenches, static timing and clock-domain crossings, OpenLane 2 RTL-to-GDSII on Sky130/GF180, Cortex-M firmware and MISRA C, ESP32/M5Stack provisioning, modern C++ and GoogleTest, latency-critical systems, INT8 quantisation to TFLite Micro, and evaluating skills. Each skill ships with an eval suite (usefulness with skill on vs off, discovery, adversarial discovery) and an honest-limits section. MIT licensed.
+> Twelve agent skills (SKILL.md format, installable as the Claude Code plugin `silicon-skills`) for synthesisable Verilog/SystemVerilog RTL, self-checking testbenches, static timing and clock-domain crossings, OpenLane 2 RTL-to-GDSII on Sky130/GF180, Cortex-M firmware and MISRA C, ESP32/M5Stack provisioning, modern C++ and GoogleTest, latency-critical systems, INT8 quantisation to TFLite Micro, evaluating skills, and rewriting prose that reads as chatbot-written. Each skill ships with an eval suite (usefulness with skill on vs off, discovery, adversarial discovery) and an honest-limits section. MIT licensed.
 
 Install in Claude Code: `/plugin marketplace add Premchand006/AI-assistant-skills` then `/plugin install silicon-skills@ai-assistant-skills`. Any agent that reads SKILL.md can use a skill by copying its folder from `skills/<name>/`.
 
@@ -18,6 +18,7 @@ The bundled checkers are dependency-free Python heuristics (regex after comment 
 - [cpp-testing](https://github.com/Premchand006/AI-assistant-skills/blob/main/skills/cpp-testing/SKILL.md): GoogleTest, GoogleMock, CTest; fixtures, fakes vs mocks, ASan/UBSan/TSan
 - [latency-critical-systems](https://github.com/Premchand006/AI-assistant-skills/blob/main/skills/latency-critical-systems/SKILL.md): p50/p99 latency, zero-allocation hot paths, false sharing, cache-line alignment, lock-free queues
 - [onnx-quantize-tflm](https://github.com/Premchand006/AI-assistant-skills/blob/main/skills/onnx-quantize-tflm/SKILL.md): INT8 post-training quantisation of ONNX models, TFLite Micro tensor arena, CMSIS-NN; `quantize_onnx.py`, `tflite_report.py`
+- [humanize-writing](https://github.com/Premchand006/AI-assistant-skills/blob/main/skills/humanize-writing/SKILL.md): rewriting prose that reads as AI-written, built on Wikipedia's Signs of AI writing guide; negation setups, trailing -ing clauses, significance puffery, weasel sourcing, em dashes; `scan_ai_tells.py`
 - [skill-eval-harness](https://github.com/Premchand006/AI-assistant-skills/blob/main/skills/skill-eval-harness/SKILL.md): writing and evaluating agent skills; descriptions that trigger reliably, three-family eval suites; `new_skill.py`
 
 ## Docs

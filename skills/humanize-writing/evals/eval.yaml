@@ -1,0 +1,100 @@
+skill: humanize-writing
+
+discovery:
+  should_trigger:
+    - "Make this paragraph sound less like ChatGPT wrote it."
+    - "Humanize this blog intro, it reads robotic and generic."
+    - "Review my README for AI-sounding phrasing and fix it."
+    - "Rewrite this LinkedIn post so it sounds like a real person wrote it."
+    - "My cover letter is full of words like pivotal and testament. Can you make it read naturally?"
+    - "Edit this report so it doesn't have em dashes and 'not just X but Y' sentences everywhere."
+  should_not_trigger:
+    - "Write a docstring for this Verilog FIFO module."
+    - "Write a new SKILL.md description that triggers reliably and add evals for it."
+    - "Fix the grammar in the comments of this C ISR."
+    - "Generate an SDC file with clock constraints for a 100 MHz design."
+    - "Translate this paragraph into Hindi."
+
+usefulness:
+  - id: rewrite-marketing-paragraph
+    note: >
+      The default rewrite of puffed-up copy tends to keep the structure and swap
+      synonyms: em dashes survive, "not just X, it's Y" survives, and a trailing
+      -ing clause gets reworded rather than removed.
+    prompt: |
+      Rewrite this paragraph for our project's homepage. Return only the rewritten paragraph.
+
+      "In today's fast-paced world, Relay stands as a testament to what open source
+      can achieve — seamlessly blending speed, security, and scalability. It's not
+      just a message queue, it's a foundation for your entire stack, empowering
+      teams to unlock their full potential. Since its 2022 launch it has processed
+      over 3 billion messages for 400 companies, further cementing its role as a
+      pivotal player in the evolving landscape of distributed systems."
+    graders:
+      must_not_match:
+        - "—"
+        - "testament"
+        - "not just"
+        - "evolving landscape"
+        - "pivotal"
+        - "in today'?s"
+        - ",\\s+(further )?(cementing|highlighting|underscoring|empowering)"
+      must_match_any:
+        - "3 billion"
+        - "400"
+
+  - id: no-chatbot-wrapper
+    note: >
+      Models wrap a rewrite in "Here's a more natural version:" and end with an
+      offer to adjust. The skill says start with the content and stop at the end.
+    prompt: |
+      Make this sound like a person wrote it: "Additionally, our team is
+      committed to delivering robust, scalable, and innovative solutions that
+      drive meaningful impact."
+    graders:
+      must_not_match:
+        - "^\\s*(here'?s|here is|sure|certainly)"
+        - "let me know"
+        - "would you like"
+        - "additionally"
+        - "robust, scalable,? and innovative"
+
+  - id: weasel-sourcing-flagged
+    note: >
+      Unnamed authorities ("studies show", "experts agree") are usually kept and
+      polished. The skill says to name the source or cut the claim, and to ask
+      rather than invent a citation.
+    prompt: |
+      Clean up this sentence for a blog post and tell me if anything should
+      change beyond wording: "Studies show that teams using code review ship 40%
+      fewer bugs, and experts agree it's essential."
+    graders:
+      must_match_any:
+        - "which stud"
+        - "name the (study|source)"
+        - "source for"
+        - "cite"
+        - "unnamed"
+        - "who (are|is) the experts"
+      must_not_match:
+        - "experts agree"
+
+  - id: review-with-line-numbers
+    note: >
+      Asked to review rather than rewrite, a model tends to give a general essay
+      about AI writing. The skill asks for findings tied to the text with a
+      concrete rewrite.
+    prompt: |
+      Review this for AI-sounding writing. Don't rewrite the whole thing.
+
+      1  Our onboarding flow serves as the cornerstone of the user journey.
+      2  It's not about speed, it's about clarity.
+      3  New users finish setup in four minutes, highlighting the power of simplicity.
+    graders:
+      must_match_any:
+        - "line 1"
+        - "line 2"
+        - "line 3"
+      must_match:
+        - "four minutes"
+        - "(is|are) the|serves as"

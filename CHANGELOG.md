@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `humanize-writing`: rewrite prose so it reads as one person wrote it, not a
+  chatbot. Rules come from Wikipedia's "Signs of AI writing" guide. Ships
+  `scan_ai_tells.py` (dependency-free; error/warn/info findings with line and
+  column), a reference catalogue with the guide's dated word lists, two prose
+  fixtures, and 4 usefulness, 6 discovery and 5 adversarial eval prompts.
+
 ### Fixed
 
 - The plugin installed as version 0.1.0 although the marketplace entry said
