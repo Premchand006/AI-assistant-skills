@@ -1,17 +1,18 @@
 # AI-assistant-skills
 
-**Agent skills for Verilog/SystemVerilog RTL, OpenLane/Sky130, embedded C firmware, modern C++, ESP32 and TinyML. Each one ships with the evals that show whether it helps.**
+**Agent skills for Verilog/SystemVerilog RTL, OpenLane/Sky130, embedded C firmware, modern C++, ESP32 and TinyML, plus one for prose that reads like a chatbot wrote it. Each one ships with the evals that show whether it helps.**
 
 [![checks](https://github.com/Premchand006/AI-assistant-skills/actions/workflows/test.yml/badge.svg)](https://github.com/Premchand006/AI-assistant-skills/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
-![Skills: 11](https://img.shields.io/badge/skills-11-informational.svg)
+![Skills: 12](https://img.shields.io/badge/skills-12-informational.svg)
 ![Format: SKILL.md](https://img.shields.io/badge/format-SKILL.md-lightgrey.svg)
 
 AI coding assistants write Verilog that simulates and will not synthesise,
 firmware that works on the bench and fails in the field, and quantised models
-with accuracy nobody measured. These eleven skills target those specific
-mistakes. They bring runnable checkers and patterns, and each one ends by
+with accuracy nobody measured. Eleven of these skills target those specific
+mistakes. The twelfth, `humanize-writing`, is for the prose around the code:
+READMEs, docs and posts that read like a chatbot wrote them. They bring runnable checkers and patterns, and each one ends by
 saying what it cannot see.
 
 They are plain `SKILL.md` folders: a Claude Code plugin, and usable by any
@@ -47,6 +48,7 @@ committed so you can re-grade them yourself.
 | [`cpp-testing`](skills/cpp-testing/) | GoogleTest, GoogleMock, and CTest: test layout, fakes, fixtures, AddressSanitizer gating | `gtest-patterns.md` reference |
 | [`latency-critical-systems`](skills/latency-critical-systems/) | Low-latency systems: zero-alloc hot paths, p99 profiling, cache-line alignment, lock-free queues | `latency-patterns.md` reference |
 | [`onnx-quantize-tflm`](skills/onnx-quantize-tflm/) | Models onto MCUs: INT8 calibration, TFLite Micro arena, CMSIS-NN | `quantize_onnx.py`, `tflite_report.py` |
+| [`humanize-writing`](skills/humanize-writing/) | Prose that reads as chatbot-written: puffed-up significance, "not X but Y", trailing -ing clauses, weasel sourcing, em dashes, bold-label bullets | `scan_ai_tells.py` |
 | [`skill-eval-harness`](skills/skill-eval-harness/) | Writing and evaluating skills, including these ones | `new_skill.py` |
 
 ## Which skill do I need?
@@ -72,29 +74,64 @@ situations each description is written to catch.
 | GoogleTest/CTest setup, flaky tests, or ASan/UBSan/TSan in a C++ test suite | `cpp-testing` |
 | p99 latency spikes, jitter, false sharing, or heap allocation on a hot path | `latency-critical-systems` |
 | Accuracy drops after INT8 quantisation, or a TFLite Micro arena fails to allocate | `onnx-quantize-tflm` |
+| A README, post or doc sounds robotic, generic or like ChatGPT wrote it | `humanize-writing` |
 | Writing a new skill, or a skill that does not trigger or does not help | `skill-eval-harness` |
 
 ## Install
 
-**Claude Code (plugin marketplace).** Installs all eleven skills as one plugin:
+Pick one skill or all of them. Every route below installs the same folders.
+
+| You want | Run |
+|---|---|
+| One skill in Claude Code | `/plugin install humanize-writing@ai-assistant-skills` |
+| All twelve skills in Claude Code | `/plugin install silicon-skills@ai-assistant-skills` |
+| One skill in any agent (Claude Code, Codex, Cursor, Copilot, ...) | `npx skills add Premchand006/AI-assistant-skills --skill humanize-writing` |
+| A skill your whole team gets from the repo | copy it into `.claude/skills/` and commit it |
+
+**Claude Code plugin.** Add the marketplace once, then install by name. Each
+skill is its own plugin, named after the skill, and `silicon-skills` is all of
+them in one:
 
 ```bash
 /plugin marketplace add Premchand006/AI-assistant-skills
-/plugin install silicon-skills@ai-assistant-skills
+/plugin install rtl-verilog-lint@ai-assistant-skills
+/plugin install humanize-writing@ai-assistant-skills
 ```
 
-**Any agent that reads `SKILL.md`.** Each skill is a self-contained folder.
-Copy the folders you want into your agent's skills directory, for example
-`~/.claude/skills/` for Claude Code:
+Install either the single-skill plugins or `silicon-skills`, not both, or each
+skill loads twice. `/plugin` opens a browser of everything the marketplace
+lists. Plugins update with `/plugin marketplace update ai-assistant-skills`.
+
+**`npx skills` (any agent).** The [skills CLI](https://github.com/vercel-labs/skills)
+reads the standard `skills/<name>/SKILL.md` layout this repo uses and installs
+into whichever agents you have. It needs Node.js 22.20 or later.
 
 ```bash
-git clone https://github.com/Premchand006/AI-assistant-skills
-cp -r AI-assistant-skills/skills/rtl-verilog-lint ~/.claude/skills/
+npx skills add Premchand006/AI-assistant-skills --list                     # see what is here
+npx skills add Premchand006/AI-assistant-skills --skill rtl-verilog-lint   # into this project
+npx skills add Premchand006/AI-assistant-skills --skill '*' -g -a claude-code   # all, for every project
 ```
 
-Installers that pull skills from a GitHub repository, such as
-`npx skills add Premchand006/AI-assistant-skills`, also work, because the
-layout is the standard `skills/<name>/SKILL.md`.
+**By hand.** Each skill is a self-contained folder. Where you put it decides
+who gets it:
+
+| Folder | Who gets the skill |
+|---|---|
+| `~/.claude/skills/<name>/` | you, in every project on this machine |
+| `.claude/skills/<name>/` inside a repository | everyone who clones that repository, once committed |
+
+```bash
+git clone --depth 1 https://github.com/Premchand006/AI-assistant-skills
+cp -r AI-assistant-skills/skills/rtl-verilog-lint ~/.claude/skills/        # personal
+cp -r AI-assistant-skills/skills/rtl-verilog-lint your-repo/.claude/skills/  # team
+```
+
+On Windows PowerShell, use
+`Copy-Item -Recurse AI-assistant-skills\skills\rtl-verilog-lint $HOME\.claude\skills\`.
+
+For a chip or firmware repository, the project folder is usually the better
+choice: the skill travels with the code it is about, and a new teammate's
+assistant gets it on their first clone.
 
 The `evals/` folder inside each skill is only used by this repository's
 harness. It is safe to leave out of an install.
@@ -140,6 +177,7 @@ themselves and accept `PYTHON=...` to override it.
 | `cpp-coding-standards` | 2 | not run | not run | - | - |
 | `cpp-testing` | 2 | not run | not run | - | - |
 | `embedded-firmware-misra` | 5 | not run | not run | - | - |
+| `humanize-writing` | 4 | not run | not run | - | - |
 | `latency-critical-systems` | 2 | not run | not run | - | - |
 | `m5-onboard` | 2 | not run | not run | - | - |
 | `onnx-quantize-tflm` | 5 | not run | not run | - | - |
@@ -149,10 +187,10 @@ themselves and accept `PYTHON=...` to override it.
 | `skill-eval-harness` | 5 | not run | not run | - | - |
 | `timing-closure-cdc` | 5 | not run | not run | - | - |
 
-_runner: replay · model: claude-sonnet-5 · 2026-11-10 07:21 UTC_
+_runner: replay · model: claude-sonnet-5 · 2026-12-13 11:34 UTC_
 <!-- EVAL-RESULTS:END -->
 
-43 usefulness cases, 59 discovery prompts and 59 adversarial prompts are
+47 usefulness cases, 65 discovery prompts and 64 adversarial prompts are
 written and committed. **"not run" means no transcript exists for that case,
 and it is never counted as a pass.** The table above is generated by the
 harness. It says "not run" everywhere because no model run has been recorded
@@ -185,7 +223,7 @@ Three families per skill, described in full in
   without it, graded by the same deterministic checks. Cases are written from
   mistakes models actually make, so a case where both modes pass is a case that
   measures nothing.
-- **Discovery:** given only the frontmatter descriptions of all eleven skills,
+- **Discovery:** given only the frontmatter descriptions of all twelve skills,
   does a prompt that should select this one select it? A skill that helps but
   never triggers delivers nothing.
 - **Adversarial discovery:** prompts that share vocabulary with the skill and
@@ -200,11 +238,11 @@ the numbers are a floor on a deliberately hard sample, not a success rate.
 Run these yourself; they are what CI runs on every push.
 
 ```bash
-python3 tools/validate_skills.py --strict   # 11/11 skills pass
-python3 tools/test_scripts.py               # 8/8 script checks pass
+python3 tools/validate_skills.py --strict   # 12/12 skills pass
+python3 tools/test_scripts.py               # 10/10 script checks pass
 python3 tools/test_eval_runner.py           # eval harness failure semantics
 python3 tools/check_transcripts.py          # no secrets in committed transcripts
-python3 tools/smoke_imports.py              # 17 scripts compile; ONNX path runs
+python3 tools/smoke_imports.py              # 18 scripts compile; ONNX path runs
 python3 tools/check_docs_sync.py            # README, llms.txt, manifests match the repo
 ```
 
@@ -214,7 +252,7 @@ python3 tools/check_docs_sync.py            # README, llms.txt, manifests match 
 | Claim | Evidence |
 |---|---|
 | Every skill meets the frontmatter and size budgets | `tools/validate_skills.py --strict`, in CI |
-| Every checker finds the planted defects and stays quiet on clean fixtures | `tools/test_scripts.py`, 8 cases, in CI |
+| Every checker finds the planted defects and stays quiet on clean fixtures | `tools/test_scripts.py`, 10 cases, in CI |
 | The ONNX quantisation path runs end to end and reports accuracy | `tools/smoke_imports.py`, against `evals/fixtures/edge/` |
 | A runner error, timeout or missing transcript is never graded as a model answer | `tools/test_eval_runner.py`, in CI |
 | The counts and skill lists in this README are current | `tools/check_docs_sync.py`, in CI |
@@ -238,7 +276,9 @@ python3 tools/check_docs_sync.py            # README, llms.txt, manifests match 
 - **The newest skills are thinner.** `cpp-coding-standards`, `cpp-testing`,
   `latency-critical-systems` and `m5-onboard` ship reference material rather
   than checkers, and have two usefulness cases each where the others have five.
-- **Eleven skills, deliberately.** Breadth is where skill quality goes to die
+- **Twelve skills, deliberately.** `humanize-writing` is the one outside the
+  hardware domain, there because the READMEs and docs for these projects get
+  drafted with an assistant too. Breadth is where skill quality goes to die
   and where context bloat starts. A skill that fails its own evals gets fixed or
   removed rather than shipped.
 

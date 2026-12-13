@@ -1,7 +1,7 @@
 {
   "name": "silicon-skills",
   "displayName": "Silicon Skills",
-  "description": "Eleven measured agent skills for open-silicon, embedded firmware and edge AI: synthesisable Verilog/SystemVerilog, testbench discipline, timing closure and CDC, OpenLane 2 / Sky130 RTL-to-GDSII, ISR-safe Cortex-M firmware and MISRA C, ESP32/M5Stack provisioning, modern C++ and GoogleTest, latency-critical systems, INT8 quantisation to TFLite Micro, and the eval harness they are all graded by.",
+  "description": "Twelve measured agent skills for open-silicon, embedded firmware and edge AI: synthesisable Verilog/SystemVerilog, testbench discipline, timing closure and CDC, OpenLane 2 / Sky130 RTL-to-GDSII, ISR-safe Cortex-M firmware and MISRA C, ESP32/M5Stack provisioning, modern C++ and GoogleTest, latency-critical systems, INT8 quantisation to TFLite Micro, the eval harness they are all graded by, and a skill for rewriting prose that reads as AI-written.",
   "version": "0.2.0",
   "author": {
     "name": "Premchand006",
@@ -42,6 +42,9 @@
     "tflite-micro",
     "edge-ai",
     "agent-skills",
-    "evals"
+    "evals",
+    "writing",
+    "humanize",
+    "ai-writing"
   ]
 }

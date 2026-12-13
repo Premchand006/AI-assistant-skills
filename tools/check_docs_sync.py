@@ -139,6 +139,17 @@ def main() -> int:
         if entry and field in entry:
             errors.append(f"marketplace.json: '{field}' on the entry overrides plugin.json's; "
                           f"set it in plugin.json only")
+    # One installable plugin per skill, so a user can take just the one they
+    # need: `/plugin install <skill>@<marketplace>`. Each entry's source is the
+    # skill folder itself; a plugin root holding SKILL.md loads as one skill.
+    singles = {p.get("name"): p for p in market.get("plugins", []) if p.get("name") != plugin.get("name")}
+    compare("marketplace.json per-skill plugins", set(singles))
+    for name, e in sorted(singles.items()):
+        if e.get("source") != f"./skills/{name}":
+            errors.append(f"marketplace.json: entry {name!r} should have source './skills/{name}'")
+        if not e.get("description"):
+            errors.append(f"marketplace.json: entry {name!r} has no description")
+
     for label, desc in (("plugin.json", plugin.get("description", "")),
                         ("marketplace.json", (entry or {}).get("description", "")),
                         ("marketplace.json metadata", market.get("metadata", {}).get("description", ""))):
