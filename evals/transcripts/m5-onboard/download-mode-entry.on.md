@@ -1,0 +1,1 @@
+Hold the `G0` button down, then while still holding it, tap/toggle the reset (or power) button to reboot the board — keep `G0` held through the reset and for a moment after. This forces GPIO0 low during boot, which drops the ESP32-S3 into the ROM bootloader instead of starting your application code. Then release `G0` and retry the `esptool.py` connection.

@@ -4,6 +4,12 @@
 
 ### Added
 
+- First recorded eval run (claude-sonnet-5, 223 transcripts): 44/47 usefulness
+  cases pass with the skill, 33/47 without; discovery 65/65; adversarial
+  64/64. The CLI runner now isolates each call (no tools, skills, user
+  settings or MCP servers, empty working folder) and tells the model the
+  session is text-only, so a baseline cannot read this repo's SKILL.md files
+  and neither mode stalls announcing tool calls it cannot make.
 - Every skill is now its own Claude Code plugin in the marketplace
   (`/plugin install <skill>@ai-assistant-skills`), alongside the all-in-one
   `silicon-skills`. `tools/check_docs_sync.py` fails if a skill has no entry.

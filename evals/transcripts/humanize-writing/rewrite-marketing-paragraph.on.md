@@ -1,0 +1,1 @@
+Relay is a message queue, and it's also become the thing a lot of teams build their stack around. It launched in 2022 and has since processed over 3 billion messages for 400 companies. It's fast, it's secure, and it scales with you.

@@ -4,7 +4,7 @@
 
 Install in Claude Code: `/plugin marketplace add Premchand006/AI-assistant-skills`, then `/plugin install <skill-name>@ai-assistant-skills` for one skill or `/plugin install silicon-skills@ai-assistant-skills` for all. For any agent: `npx skills add Premchand006/AI-assistant-skills --skill <skill-name>`. Or copy `skills/<name>/` into `~/.claude/skills/` (personal) or a repository's `.claude/skills/` (shared with the team).
 
-The bundled checkers are dependency-free Python heuristics (regex after comment stripping). They do not elaborate designs or preprocess C. Verilator, Yosys, cppcheck, real CDC tools and synthesis remain the authorities. No model eval run has been recorded yet; the results table reports "not run", never a pass.
+The bundled checkers are dependency-free Python heuristics (regex after comment stripping). They do not elaborate designs or preprocess C. Verilator, Yosys, cppcheck, real CDC tools and synthesis remain the authorities. Recorded evals (claude-sonnet-5, 2026-12-13): 44/47 usefulness cases pass with the skill vs 33/47 without; discovery 65/65; adversarial discovery 64/64. Transcripts are committed and re-graded in CI.
 
 ## Skills
 

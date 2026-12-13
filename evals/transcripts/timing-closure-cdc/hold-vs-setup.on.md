@@ -1,0 +1,14 @@
+No — lowering clock frequency will not fix hold violations. Hold is a relationship between data arrival and the *same* edge's clock arrival (next-cycle setup uses the *next* edge), so changing the period doesn't change the margin at all. That's the single most important fact to act on here.
+
+**Why 80ps after CTS specifically:** before CTS, clocks are ideal and hold usually looks clean. CTS inserts real buffers, so clock arrival at launch and capture flops now differs (clock skew), and that skew is almost certainly what's eating your 80ps. A flop-to-flop path with little or no logic and now-mismatched clock latencies is the classic post-CTS hold failure.
+
+**What actually fixes it, cheapest first:**
+
+1. **Let the tool insert hold (delay) buffers.** This is the standard fix and handles the vast majority of post-CTS hold violations. Run your hold-fixing step (e.g., `repair_timing -hold` in OpenROAD/OpenSTA flows, or the equivalent ECO hold-fix in your P&R tool). 80ps is a small violation — well within what delay insertion normally closes.
+
+2. **If violations survive buffer insertion**, look at the paths that remain:
+   - **Clock skew on that specific path** — check if launch and capture flops are on very different clock tree branches (different leaf buffers, different distance from the root). CTS may need better balancing/grouping for that region, or you may need to add useful-skew constraints.
+   - **Flop-to-flop with no logic across a hierarchy or block boundary** — these are the paths most prone to hold failure because there's zero data-path delay to absorb clock skew. If it's deliberate (e.g., a pipeline register pair), buffer insertion handles it; if it's accidental (a register directly feeding another with nothing in between across a boundary that wasn't meant to be registered-to-registered), reconsider the RTL/floorplan.
+   - **A crossing that should never have been timed as a synchronous path at all** — if any of these "several paths" are actually clock-domain crossings (e.g., a synchronizer first stage, or two unrelated clocks that STA is treating as having a fixed relationship), the fix is not a hold buffer — it's declaring the domains asynchronous in the SDC and putting a proper two-flop/toggle/gray-code synchronizer in place. A hold fix on a CDC path is meaningless since the actual silicon has no guaranteed skew relationship there.
+
+**Practical order:** rerun hold repair with delay insertion first. If paths remain, split them by cause — true skew imbalance from CTS vs. a mistimed CDC path — before touching anything else. Don't touch clock frequency; it's not a lever that applies to hold.

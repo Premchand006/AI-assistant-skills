@@ -34,6 +34,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -248,6 +249,13 @@ class LiveRunner:
         dest.write_text(gen.text, encoding="utf-8")
 
 
+TEXT_ONLY_NOTE = (
+    "\n\n(This is a text-only session: you cannot run commands, open files or "
+    "use any tools, and any files you need are shown above. Do not describe "
+    "what you would check first. Give your complete answer now.)"
+)
+
+
 class CliRunner(LiveRunner):
     """One `claude -p` invocation per case."""
 
@@ -263,12 +271,26 @@ class CliRunner(LiveRunner):
 
     def generate(self, prompt: str, system: str = "", key: str = "") -> Generation:
         full = (system + "\n\n" + prompt) if system else prompt
-        cmd = ["claude", "-p", full, "--output-format", "text", "--model", self.model]
+        # The CLI's default system prompt describes an agent with tools. With
+        # tools off, a model that believes it has them answers "I'll check the
+        # directory first" and stops, which grades as a failure of the case
+        # rather than of the model. Say so up front, identically in both modes.
+        full += TEXT_ONLY_NOTE
+        # Isolate every call so skill-on vs skill-off is the only difference:
+        # no tools (fixtures are already inlined, and a tool-using baseline
+        # could read this repo's SKILL.md files), no installed skills or
+        # plugins, none of the user's settings, CLAUDE.md or MCP servers, and
+        # an empty working directory.
+        cmd = ["claude", "-p", full, "--output-format", "text", "--model", self.model,
+               "--tools", "", "--disable-slash-commands", "--setting-sources", "",
+               "--strict-mcp-config", "--no-session-persistence"]
         start = time.monotonic()
         try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=self.timeout, shell=False
-            )
+            with tempfile.TemporaryDirectory(prefix="skill-eval-") as cwd:
+                proc = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=self.timeout,
+                    shell=False, cwd=cwd, encoding="utf-8", errors="replace",
+                )
         except subprocess.TimeoutExpired:
             return Generation(TIMEOUT, error="no response in %ds" % self.timeout,
                               latency_ms=int((time.monotonic() - start) * 1000))

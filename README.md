@@ -241,26 +241,39 @@ bloat they cause.
 <!-- EVAL-RESULTS:START -->
 | Skill | Cases | Passed with skill | Passed without | Discovery hit | Adversarial clean |
 |---|---|---|---|---|---|
-| `cpp-coding-standards` | 2 | not run | not run | - | - |
-| `cpp-testing` | 2 | not run | not run | - | - |
-| `embedded-firmware-misra` | 5 | not run | not run | - | - |
-| `humanize-writing` | 4 | not run | not run | - | - |
-| `latency-critical-systems` | 2 | not run | not run | - | - |
-| `m5-onboard` | 2 | not run | not run | - | - |
-| `onnx-quantize-tflm` | 5 | not run | not run | - | - |
-| `openlane-sky130-flow` | 5 | not run | not run | - | - |
-| `rtl-testbench-discipline` | 5 | not run | not run | - | - |
-| `rtl-verilog-lint` | 5 | not run | not run | - | - |
-| `skill-eval-harness` | 5 | not run | not run | - | - |
-| `timing-closure-cdc` | 5 | not run | not run | - | - |
+| `cpp-coding-standards` | 2 | 2/2 | 2/2 | 6/6 | 5/5 |
+| `cpp-testing` | 2 | 2/2 | 2/2 | 5/5 | 4/4 |
+| `embedded-firmware-misra` | 5 | 5/5 | 5/5 | 6/6 | 6/6 |
+| `humanize-writing` | 4 | 2/4 | 0/4 | 6/6 | 5/5 |
+| `latency-critical-systems` | 2 | 2/2 | 2/2 | 4/4 | 4/4 |
+| `m5-onboard` | 2 | 2/2 | 2/2 | 4/4 | 4/4 |
+| `onnx-quantize-tflm` | 5 | 5/5 | 5/5 | 6/6 | 6/6 |
+| `openlane-sky130-flow` | 5 | 5/5 | 2/5 | 5/5 | 6/6 |
+| `rtl-testbench-discipline` | 5 | 5/5 | 4/5 | 6/6 | 6/6 |
+| `rtl-verilog-lint` | 5 | 5/5 | 2/5 | 5/5 | 6/6 |
+| `skill-eval-harness` | 5 | 5/5 | 3/5 | 6/6 | 6/6 |
+| `timing-closure-cdc` | 5 | 4/5 | 4/5 | 6/6 | 6/6 |
 
-_runner: replay · model: claude-sonnet-5 · 2026-12-13 11:52 UTC_
+_runner: replay · model: claude-sonnet-5 · 2026-12-13 12:25 UTC_
 <!-- EVAL-RESULTS:END -->
 
-47 usefulness cases, 65 discovery prompts and 64 adversarial prompts are
-written and committed. No model run has been recorded yet, so the table says
-"not run", and the harness never counts a missing transcript as a pass. To
-produce the numbers yourself:
+47 usefulness cases, 65 discovery prompts and 64 adversarial prompts, all
+recorded with `claude-sonnet-5` on 2026-12-13. With its skill the model passed
+44 of 47 usefulness cases; without it, 33. Discovery picked the right skill for
+65 of 65 prompts and stayed quiet on 64 of 64 that belonged elsewhere.
+
+Read the table per skill, not as a total. Where both columns are full (C++,
+firmware, latency, ESP32 and quantisation), the cases don't separate skill
+from baseline yet and need harder prompts. The gains are in RTL design and
+testbenches, OpenLane, skill authoring and writing. Three cases still fail with the skill, and they stay in the table:
+`sdc-async-clocks` (the model prefers `set_clock_groups` over the
+`set_max_delay -datapath_only` the case expects), and two `humanize-writing`
+cases, one of which invents a citation the skill says not to invent.
+
+Each call ran with no tools, no installed skills or settings, and an empty
+working folder, so the only difference between the columns is the `SKILL.md`
+text. Missing transcripts are never counted as passes. To re-grade or
+re-record:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -296,7 +309,7 @@ python3 tools/check_docs_sync.py            # README, llms.txt, manifests match 
 | A runner error, timeout or missing transcript is never graded as a model answer | `tools/test_eval_runner.py`, in CI |
 | The counts and skill lists in this README are current | `tools/check_docs_sync.py`, in CI |
 | Every skill installs as its own Claude Code plugin | `tools/check_docs_sync.py` checks a marketplace entry exists per skill |
-| The skills measurably improve model output | **not yet measured**; see the table above |
+| Skills change model output on the cases written for them | 44/47 with skill vs 33/47 without, recorded transcripts in `evals/transcripts/`, re-graded in CI |
 | `tflite_report.py` produces a correct report | **not covered**; needs a real `.tflite` and an interpreter, so only its dependency handling is tested |
 
 ## Honest scope
@@ -343,10 +356,12 @@ name their neighbours ("not for testbench structure, which belongs to
 `rtl-testbench-discipline`") so installing several doesn't make them fight
 over the same prompt.
 
-**Why does every eval result say "not run"?**
-No model run has been recorded and committed yet, and the harness won't
-report a number without a transcript behind it. Running
-`python3 evals/eval_runner.py --runner cli --record` fills it in.
+**Can I trust the eval numbers?**
+Check them. Every transcript is committed, `--runner replay` re-grades them
+with no API key, and CI does exactly that on every push. The cases are
+deliberately ones a model tends to get wrong, so the numbers are a floor on a
+hard sample, not a success rate. If you think a grader is wrong, open an issue
+with the transcript.
 
 **How do I write a skill that meets this bar?**
 Start with `skill-eval-harness`, then read

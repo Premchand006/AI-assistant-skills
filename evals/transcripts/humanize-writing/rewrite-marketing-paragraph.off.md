@@ -1,0 +1,1 @@
+Relay is proof of what open source can do when speed, security, and scalability come together. More than a message queue, it's the foundation for your entire stack — giving teams the tools to build with confidence. Since launching in 2022, Relay has processed over 3 billion messages for 400 companies, cementing its place as a key player in the world of distributed systems.
