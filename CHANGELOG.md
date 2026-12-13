@@ -4,6 +4,11 @@
 
 ### Added
 
+- Every skill is now its own Claude Code plugin in the marketplace
+  (`/plugin install <skill>@ai-assistant-skills`), alongside the all-in-one
+  `silicon-skills`. `tools/check_docs_sync.py` fails if a skill has no entry.
+  The README install section covers the plugin, `npx skills add --skill`, and
+  which folder (personal or project) to copy a skill into.
 - `humanize-writing`: rewrite prose so it reads as one person wrote it, not a
   chatbot. Rules come from Wikipedia's "Signs of AI writing" guide. Ships
   `scan_ai_tells.py` (dependency-free; error/warn/info findings with line and

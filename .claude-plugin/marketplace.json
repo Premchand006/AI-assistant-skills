@@ -25,6 +25,90 @@
         "tinyml",
         "evals"
       ]
+    },
+    {
+      "name": "cpp-coding-standards",
+      "source": "./skills/cpp-coding-standards",
+      "description": "Modern C++ (C++17/20/23): ISO Core Guidelines, RAII, Rule of Zero/Five, memory safety.",
+      "category": "development",
+      "license": "MIT"
+    },
+    {
+      "name": "cpp-testing",
+      "source": "./skills/cpp-testing",
+      "description": "GoogleTest, GoogleMock, and CTest: test layout, fakes, fixtures, AddressSanitizer gating.",
+      "category": "testing",
+      "license": "MIT"
+    },
+    {
+      "name": "embedded-firmware-misra",
+      "source": "./skills/embedded-firmware-misra",
+      "description": "Cortex-M firmware: ISR safety, volatile vs atomicity, registers, stack, MISRA.",
+      "category": "embedded",
+      "license": "MIT"
+    },
+    {
+      "name": "humanize-writing",
+      "source": "./skills/humanize-writing",
+      "description": "Prose that reads as chatbot-written: puffed-up significance, \"not X but Y\", trailing -ing clauses, weasel sourcing, em dashes, bold-label bullets.",
+      "category": "writing",
+      "license": "MIT"
+    },
+    {
+      "name": "latency-critical-systems",
+      "source": "./skills/latency-critical-systems",
+      "description": "Low-latency systems: zero-alloc hot paths, p99 profiling, cache-line alignment, lock-free queues.",
+      "category": "performance",
+      "license": "MIT"
+    },
+    {
+      "name": "m5-onboard",
+      "source": "./skills/m5-onboard",
+      "description": "ESP32 and M5Stack boards: USB detection, bootloader download mode, firmware flashing, MicroPython.",
+      "category": "embedded",
+      "license": "MIT"
+    },
+    {
+      "name": "onnx-quantize-tflm",
+      "source": "./skills/onnx-quantize-tflm",
+      "description": "Models onto MCUs: INT8 calibration, TFLite Micro arena, CMSIS-NN.",
+      "category": "machine-learning",
+      "license": "MIT"
+    },
+    {
+      "name": "openlane-sky130-flow",
+      "source": "./skills/openlane-sky130-flow",
+      "description": "RTL-to-GDSII on OpenLane 2 / Sky130: config, floorplan, congestion, sign-off.",
+      "category": "hardware",
+      "license": "MIT"
+    },
+    {
+      "name": "rtl-testbench-discipline",
+      "source": "./skills/rtl-testbench-discipline",
+      "description": "Testbenches that decide pass/fail: scoreboards, watchdogs, SVA, coverage, cocotb, UVM.",
+      "category": "hardware",
+      "license": "MIT"
+    },
+    {
+      "name": "rtl-verilog-lint",
+      "source": "./skills/rtl-verilog-lint",
+      "description": "Synthesisable Verilog/SystemVerilog: latches, blocking assignments, reset style, multiple drivers.",
+      "category": "hardware",
+      "license": "MIT"
+    },
+    {
+      "name": "skill-eval-harness",
+      "source": "./skills/skill-eval-harness",
+      "description": "Writing and evaluating skills, including these ones.",
+      "category": "development",
+      "license": "MIT"
+    },
+    {
+      "name": "timing-closure-cdc",
+      "source": "./skills/timing-closure-cdc",
+      "description": "STA failures and clock-domain crossings: setup vs hold, synchroniser choice, SDC.",
+      "category": "hardware",
+      "license": "MIT"
     }
   ]
 }

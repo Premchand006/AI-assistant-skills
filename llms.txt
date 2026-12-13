@@ -2,7 +2,7 @@
 
 > Twelve agent skills (SKILL.md format, installable as the Claude Code plugin `silicon-skills`) for synthesisable Verilog/SystemVerilog RTL, self-checking testbenches, static timing and clock-domain crossings, OpenLane 2 RTL-to-GDSII on Sky130/GF180, Cortex-M firmware and MISRA C, ESP32/M5Stack provisioning, modern C++ and GoogleTest, latency-critical systems, INT8 quantisation to TFLite Micro, evaluating skills, and rewriting prose that reads as chatbot-written. Each skill ships with an eval suite (usefulness with skill on vs off, discovery, adversarial discovery) and an honest-limits section. MIT licensed.
 
-Install in Claude Code: `/plugin marketplace add Premchand006/AI-assistant-skills` then `/plugin install silicon-skills@ai-assistant-skills`. Any agent that reads SKILL.md can use a skill by copying its folder from `skills/<name>/`.
+Install in Claude Code: `/plugin marketplace add Premchand006/AI-assistant-skills`, then `/plugin install <skill-name>@ai-assistant-skills` for one skill or `/plugin install silicon-skills@ai-assistant-skills` for all. For any agent: `npx skills add Premchand006/AI-assistant-skills --skill <skill-name>`. Or copy `skills/<name>/` into `~/.claude/skills/` (personal) or a repository's `.claude/skills/` (shared with the team).
 
 The bundled checkers are dependency-free Python heuristics (regex after comment stripping). They do not elaborate designs or preprocess C. Verilator, Yosys, cppcheck, real CDC tools and synthesis remain the authorities. No model eval run has been recorded yet; the results table reports "not run", never a pass.
 

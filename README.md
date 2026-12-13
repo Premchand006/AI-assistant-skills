@@ -79,25 +79,59 @@ situations each description is written to catch.
 
 ## Install
 
-**Claude Code (plugin marketplace).** Installs all twelve skills as one plugin:
+Pick one skill or all of them. Every route below installs the same folders.
+
+| You want | Run |
+|---|---|
+| One skill in Claude Code | `/plugin install humanize-writing@ai-assistant-skills` |
+| All twelve skills in Claude Code | `/plugin install silicon-skills@ai-assistant-skills` |
+| One skill in any agent (Claude Code, Codex, Cursor, Copilot, ...) | `npx skills add Premchand006/AI-assistant-skills --skill humanize-writing` |
+| A skill your whole team gets from the repo | copy it into `.claude/skills/` and commit it |
+
+**Claude Code plugin.** Add the marketplace once, then install by name. Each
+skill is its own plugin, named after the skill, and `silicon-skills` is all of
+them in one:
 
 ```bash
 /plugin marketplace add Premchand006/AI-assistant-skills
-/plugin install silicon-skills@ai-assistant-skills
+/plugin install rtl-verilog-lint@ai-assistant-skills
+/plugin install humanize-writing@ai-assistant-skills
 ```
 
-**Any agent that reads `SKILL.md`.** Each skill is a self-contained folder.
-Copy the folders you want into your agent's skills directory, for example
-`~/.claude/skills/` for Claude Code:
+Install either the single-skill plugins or `silicon-skills`, not both, or each
+skill loads twice. `/plugin` opens a browser of everything the marketplace
+lists. Plugins update with `/plugin marketplace update ai-assistant-skills`.
+
+**`npx skills` (any agent).** The [skills CLI](https://github.com/vercel-labs/skills)
+reads the standard `skills/<name>/SKILL.md` layout this repo uses and installs
+into whichever agents you have. It needs Node.js 22.20 or later.
 
 ```bash
-git clone https://github.com/Premchand006/AI-assistant-skills
-cp -r AI-assistant-skills/skills/rtl-verilog-lint ~/.claude/skills/
+npx skills add Premchand006/AI-assistant-skills --list                     # see what is here
+npx skills add Premchand006/AI-assistant-skills --skill rtl-verilog-lint   # into this project
+npx skills add Premchand006/AI-assistant-skills --skill '*' -g -a claude-code   # all, for every project
 ```
 
-Installers that pull skills from a GitHub repository, such as
-`npx skills add Premchand006/AI-assistant-skills`, also work, because the
-layout is the standard `skills/<name>/SKILL.md`.
+**By hand.** Each skill is a self-contained folder. Where you put it decides
+who gets it:
+
+| Folder | Who gets the skill |
+|---|---|
+| `~/.claude/skills/<name>/` | you, in every project on this machine |
+| `.claude/skills/<name>/` inside a repository | everyone who clones that repository, once committed |
+
+```bash
+git clone --depth 1 https://github.com/Premchand006/AI-assistant-skills
+cp -r AI-assistant-skills/skills/rtl-verilog-lint ~/.claude/skills/        # personal
+cp -r AI-assistant-skills/skills/rtl-verilog-lint your-repo/.claude/skills/  # team
+```
+
+On Windows PowerShell, use
+`Copy-Item -Recurse AI-assistant-skills\skills\rtl-verilog-lint $HOME\.claude\skills\`.
+
+For a chip or firmware repository, the project folder is usually the better
+choice: the skill travels with the code it is about, and a new teammate's
+assistant gets it on their first clone.
 
 The `evals/` folder inside each skill is only used by this repository's
 harness. It is safe to leave out of an install.
